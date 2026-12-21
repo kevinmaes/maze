@@ -8,6 +8,15 @@ updates:
     cooldown:
       # Match bunfig.toml's minimumReleaseAge (604800 seconds).
       default-days: 7
+    ignore:
+      # SVGR needs the TS compiler API that TS 7 drops.
+      # Remove when SVGR supports TS 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Types should match the Node 24 LTS runtime (package.json engines).
+      # Remove when the repo moves to Node 26.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       production-dependencies:
         dependency-type: production
