@@ -6,6 +6,7 @@ import SoundOff from '../../assets/svg/audio-controls/sound-off.svg?react';
 import SoundOn from '../../assets/svg/audio-controls/sound-on.svg?react';
 import { AppMachineContext } from '../../statechart/app.machine';
 import { HiddenLabel } from '../shared/form.css';
+import { reserveEnterAndSpace } from '../shared/keyboard';
 import {
   AudioForm,
   StyledAudioControlButton,
@@ -124,10 +125,7 @@ export function Audio() {
 
   return (
     <AudioForm
-      onKeyDown={(event) => {
-        // Blocks the Enter and Space keys from affecting this form's buttons and inputs
-        event.preventDefault();
-      }}
+      onKeyDown={reserveEnterAndSpace}
       onSubmit={(event) => event.preventDefault()}
     >
       <VolumneContainer>

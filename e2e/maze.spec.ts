@@ -163,6 +163,8 @@ test('ignores step, stop and restart shortcuts before the start', async ({
   canvas,
 }) => {
   const unstarted = await drawing(page, canvas);
+  // The fixture leaves this slider focused, and arrow keys would change it.
+  await lever(page, 'Grid Rows').blur();
 
   for (const key of ['ArrowRight', 'Escape', 'ArrowLeft']) {
     await page.keyboard.press(key);

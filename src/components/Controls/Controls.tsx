@@ -14,6 +14,7 @@ import {
 } from '../../statechart/app.machine';
 import { Keyboard } from '../Keyboard/Keyboard';
 import { HiddenLabel } from '../shared/form.css';
+import { isFromSlider } from '../shared/keyboard';
 import {
   ControlButton,
   ControlsContainer,
@@ -69,7 +70,7 @@ export function Controls() {
 
   const keyHandlers = {
     keydown: (event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight') {
+      if (event.key === 'ArrowRight' && !isFromSlider(event)) {
         if (state.can({ type: 'controls.step.forward' })) {
           setFlashStepForward(true);
           // Restart the countdown so an earlier step can't cut this flash short.
@@ -99,7 +100,7 @@ export function Controls() {
         }
 
         case 'ArrowLeft': {
-          if (state.can({ type: 'app.restart' })) {
+          if (!isFromSlider(event) && state.can({ type: 'app.restart' })) {
             actorRef.send({ type: 'app.restart' });
           }
           break;

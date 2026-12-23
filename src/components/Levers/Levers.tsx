@@ -2,6 +2,7 @@ import { useSelector } from '@xstate/react';
 import type React from 'react';
 import { AppMachineContext } from '../../statechart/app.machine';
 import type { GenerationParams } from '../../types';
+import { reserveEnterAndSpace } from '../shared/keyboard';
 import { Fieldset, Form, LeverSet } from './Levers.css';
 
 const CellSize = {
@@ -50,12 +51,7 @@ export function Levers() {
   const inputHandlers = { onChange: onLeverChange };
 
   return (
-    <Form
-      id="levers"
-      onKeyDown={(e) => {
-        e.preventDefault();
-      }}
-    >
+    <Form id="levers" onKeyDown={reserveEnterAndSpace}>
       <Fieldset disabled={!isEnabled} data-test-id="levers-fieldset">
         <LeverSet>
           <GenerationParamInputLabel htmlFor="fps">
