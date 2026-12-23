@@ -17,6 +17,8 @@ It is a work in progress and I welcome contributors of ideas, comments, or code.
 
 View the latest deployed version of this app [here](https://mazes.vercel.app/)!
 
+Study notes from moving the state machines to XState v6 are in [docs/xstate-v6](docs/xstate-v6/README.md).
+
 Thanks for visiting!
 
 ## Getting Started

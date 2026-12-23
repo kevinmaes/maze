@@ -1,0 +1,85 @@
+# XState v5 to v6, one idea at a time
+
+Maze runs its app and its maze generator as state machines built with [XState](https://stately.ai/docs/xstate/v6/xstate-v5-to-v6). These pages are study notes from moving them from v5 to v6. Each page takes one idea, shows maze's real code before and after, and explains what we measured along the way.
+
+The full plan is in [issue #1709](https://github.com/kevinmaes/maze/issues/1709).
+
+## The migration in short
+
+In v5, a machine is mostly configuration: you name guards and actions, define them in `setup`, and wrap context changes in `assign`. In v6, a transition can be a plain function. It reads the context, decides with `if`, and returns what should change.
+
+```ts
+// v5
+'controls.play': {
+  actions: assign({ canPlay: true }),
+  target: '.Seeking',
+},
+
+// v6
+'controls.play': () => ({
+  target: '.Seeking',
+  context: { canPlay: true },
+}),
+```
+
+The [v6 announcement](https://stately.ai/blog/2026-11-05-xstate-v6-beta) says most of the breaking changes "come from wanting one obvious way to do each thing".
+
+## Lessons
+
+| Lesson                                                | v5                              | v6                                  | Pull request                                         |
+| ----------------------------------------------------- | ------------------------------- | ----------------------------------- | ---------------------------------------------------- |
+| [1. Object targets](01-object-targets.md)             | `'Playing'`                     | `{ target: 'Playing' }`             | [#1711](https://github.com/kevinmaes/maze/pull/1711) |
+| [2. Schemas](02-schemas.md)                           | `types: {} as { … }`            | `schemas: { … }`                    | [#1712](https://github.com/kevinmaes/maze/pull/1712) |
+| [3. Context patches](03-context-patches.md)           | `assign({ … })`                 | `return { context: { … } }`         | [#1713](https://github.com/kevinmaes/maze/pull/1713) |
+| [4. Conditions as code](04-conditions-as-code.md)     | `guard: 'can play'`             | `if (!context.canPlay) return;`     | [#1714](https://github.com/kevinmaes/maze/pull/1714) |
+| [5. One `always` function](05-one-always-function.md) | An array of guarded transitions | One function with `if` and `return` | [#1715](https://github.com/kevinmaes/maze/pull/1715) |
+| [6. One inspection event](06-one-inspection-event.md) | An event per step               | One event that lists its steps      | [#1716](https://github.com/kevinmaes/maze/pull/1716) |
+
+Later lessons are added with their own pull requests. Lesson numbers are one behind the step numbers in the issue, because step 1 only added end-to-end tests ([#1710](https://github.com/kevinmaes/maze/pull/1710)).
+
+## The approach
+
+Both versions are installed side by side. The second one has another name, called an alias, so each file picks its version through its import:
+
+```json
+"xstate": "5.33.3",
+"xstate-v6": "npm:xstate@6.0.0-beta.13"
+```
+
+- **The app stays on v5** until the last step. Its React package, `@xstate/react` 6, needs XState 5, and version 7 needs XState 6, so they have to change together.
+- **The v6 machine grows next to the v5 one.** Until the last step, only tests use it.
+- **The last step swaps the app over.** It upgrades both packages, moves the v6 machines into the original files, and removes the alias and the v5 code.
+
+```mermaid
+flowchart LR
+  subgraph now["During the migration"]
+    app["App"] --> v5["v5 machines"]
+    tests["Tests"] --> v5
+    tests --> v6["v6 machines"]
+  end
+  subgraph after["After the last step"]
+    app2["App"] --> final["v6 machines"]
+    tests2["Tests"] --> final
+  end
+  now --> after
+```
+
+### Are steps merged one by one, or kept on a long-running branch?
+
+One by one. Each step is a small pull request merged into `dev`. That is safe because the app doesn't import the v6 files yet, so an unfinished v6 machine can't affect players. It also avoids a big branch that drifts away from `dev`.
+
+### Are all the machines really duplicated?
+
+Yes, but only for a while, and there are only two. The maze generator (`recursiveBacktracker`) is copied first, over lessons 2 to 5. The app machine is copied in a later step. The last step leaves one copy of each.
+
+The copies don't make the migration safe by themselves. The tests do. The copies let us compare both versions while the app keeps working.
+
+### Can a v5 machine run a v6 machine?
+
+We found no documentation that says so, so maze never mixes them. The app machine starts the generator, which is why both have to switch in the same step.
+
+## About these notes
+
+- Behavior was tested in December 2026 on XState `6.0.0-beta.13` and `5.33.3`, with TypeScript 6.0.3 in strict mode. v6 was still a beta, so details may change before the stable release.
+- **Beta** marks behavior we saw in beta 13 that the docs contradict or don't promise. **Experimental** marks features that XState itself labels that way.
+- Code links point to fixed commits, so they keep working after the v5 files are gone.
