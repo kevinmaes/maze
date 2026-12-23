@@ -1,7 +1,10 @@
 import { setup, types } from 'xstate-v6';
 import {
   advance,
+  backtrack,
   findNeighbors,
+  isBackAtStart,
+  isDeadEnd,
   type RecursiveBacktrackerState,
   recursiveBacktracker,
 } from '../maze/algorithms/recursiveBacktracker';
@@ -41,6 +44,7 @@ export const recursiveBacktrackerMachine = setup({
     ...input,
   }),
   initial: 'Generation Idle',
+  output: ({ context }) => context.generation?.maze ?? context.maze,
   on: {
     'controls.play': () => ({
       target: '.Seeking',
@@ -75,7 +79,12 @@ export const recursiveBacktrackerMachine = setup({
       entry: ({ context: { generation } }) => ({
         context: { generation: generation && findNeighbors(generation) },
       }),
-      always: { target: 'Advancing' },
+      always: ({ context: { generation } }) => {
+        if (generation && isDeadEnd(generation)) {
+          return { target: 'Backtracking' };
+        }
+        return { target: 'Advancing' };
+      },
     },
     Advancing: {
       entry: ({ context: { generation } }) => ({
@@ -89,6 +98,20 @@ export const recursiveBacktrackerMachine = setup({
           return { target: 'Seeking' };
         },
       },
+    },
+    Backtracking: {
+      entry: ({ context: { generation } }) => ({
+        context: { generation: generation && backtrack(generation) },
+      }),
+      always: ({ context: { generation } }) => {
+        if (generation && isBackAtStart(generation)) {
+          return { target: 'Finished' };
+        }
+        return { target: 'Seeking' };
+      },
+    },
+    Finished: {
+      type: 'final',
     },
   },
 });
