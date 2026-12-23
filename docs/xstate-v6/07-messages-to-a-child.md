@@ -74,6 +74,7 @@ sequenceDiagram
 ### When the queue runs
 
 A transition can return `target` and `context` and also queue work. We logged the order:
+
 1. The transition function runs from start to finish. Nothing is sent yet.
 2. The old state's `exit` runs, then the new state's `entry`, then `always`.
 3. The queue runs in order. The app already shows its new state when the child gets its event.

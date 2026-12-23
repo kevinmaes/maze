@@ -81,6 +81,7 @@ The snapshot says `Advancing` before and after this tick. Only `microsteps` show
 ## Checking v6 against v5
 
 `@xstate/codemod`, Stately's migration tool, has two commands that check behavior and change no code:
+
 - `baseline` runs the v5 machine through many event sequences and records its state, context, output and events.
 - `verify` replays the same sequences on v6 and compares each step.
 
