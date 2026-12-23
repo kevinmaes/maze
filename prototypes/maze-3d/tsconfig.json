@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "noUncheckedIndexedAccess": false,
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": []
+}
