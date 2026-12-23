@@ -1,5 +1,21 @@
 # maze
 
+## 1.1.1
+
+### Patch Changes
+
+- 62fa030: Write XState transition targets as objects and tags as arrays, ahead of the XState v6 upgrade. No user-facing changes.
+- 8e23752: Split the maze into a pure, serializable model and algorithm plus a separate canvas renderer. The canvas now renders sharply on retina (high-DPR) screens.
+- 744795d: Add Playwright regression tests for generation, pause, step, stop, second runs, mouse and keyboard controls, levers, and audio toggles. No user-facing changes.
+- 75d8630: Upgrade development tooling and preserve release versioning for the private app. No user-facing changes.
+- 2d4be7d: Complete the XState v6 app machine, which now saves the finished maze and restarts. No user-facing changes.
+- 298603e: Start the XState v6 app machine, which runs the v6 backtracker as a child. No user-facing changes.
+- 720cc6b: Complete the XState v6 backtracker, including backtracking and the finished maze. No user-facing changes.
+- ebfa873: Advance the XState v6 backtracker on a timer, with plain conditions instead of guards. No user-facing changes.
+- 8710c64: Update context in the XState v6 backtracker with functions that return patches. No user-facing changes.
+- f560766: Test the XState v6 backtracker's phase order through inspection. No user-facing changes.
+- e7001a1: Install XState v6 beside v5 and start a v6 copy of the backtracker machine with typed schemas. The app still runs on v5. No user-facing changes.
+
 ## 1.1.0
 
 ### Minor Changes
