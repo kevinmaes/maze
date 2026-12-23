@@ -31,6 +31,9 @@ export const recursiveBacktrackerMachine = setup({
       'controls.step.forward': types<void>(),
     },
   },
+  delays: {
+    seekWait: ({ context: { fps } }) => 1000 / fps,
+  },
 }).createMachine({
   id: 'recursiveBacktracker',
   context: ({ input }) => ({
@@ -61,6 +64,12 @@ export const recursiveBacktrackerMachine = setup({
           }),
         },
       }),
+      after: {
+        seekWait: ({ context }) => {
+          if (!context.canPlay) return;
+          return { target: 'Seeking' };
+        },
+      },
     },
     Seeking: {
       entry: ({ context: { generation } }) => ({
@@ -74,6 +83,12 @@ export const recursiveBacktrackerMachine = setup({
           generation: generation && advance(generation, { now: Date.now() }),
         },
       }),
+      after: {
+        seekWait: ({ context }) => {
+          if (!context.canPlay) return;
+          return { target: 'Seeking' };
+        },
+      },
     },
   },
 });
