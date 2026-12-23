@@ -1,5 +1,10 @@
 import { setup, types } from 'xstate-v6';
-import type { RecursiveBacktrackerState } from '../maze/algorithms/recursiveBacktracker';
+import {
+  advance,
+  findNeighbors,
+  type RecursiveBacktrackerState,
+  recursiveBacktracker,
+} from '../maze/algorithms/recursiveBacktracker';
 import type { Maze } from '../maze/types';
 import type { AlgorithmGenerationParams } from '../types';
 
@@ -33,12 +38,42 @@ export const recursiveBacktrackerMachine = setup({
     ...input,
   }),
   initial: 'Generation Idle',
+  on: {
+    'controls.play': () => ({
+      target: '.Seeking',
+      context: { canPlay: true },
+    }),
+    'controls.pause': () => ({ context: { canPlay: false } }),
+    'controls.step.forward': { target: '.Seeking' },
+  },
+  // Each entry applies one pure algorithm transition; nothing is mutated or drawn.
   states: {
     'Generation Idle': {
       on: {
         'generation.start': { target: 'Initializing' },
       },
     },
-    Initializing: {},
+    Initializing: {
+      entry: ({ context }) => ({
+        context: {
+          generation: recursiveBacktracker.init(context.maze, {
+            now: Date.now(),
+          }),
+        },
+      }),
+    },
+    Seeking: {
+      entry: ({ context: { generation } }) => ({
+        context: { generation: generation && findNeighbors(generation) },
+      }),
+      always: { target: 'Advancing' },
+    },
+    Advancing: {
+      entry: ({ context: { generation } }) => ({
+        context: {
+          generation: generation && advance(generation, { now: Date.now() }),
+        },
+      }),
+    },
   },
 });
