@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Maze cube, one layer at a time</title>
+    <!--
+      Font: Schibsted Grotesk. Copyright 2023 The Schibsted-Grotesk Project Authors
+      (https://github.com/schibsted/schibsted-grotesk). SIL Open Font License 1.1:
+      https://openfontlicense.org
+    -->
+    <link rel="stylesheet" href="page.css">
+  </head>
+  <body>
+    <main>
+      <section id="stage" aria-label="Maze">
+        <canvas id="c" tabindex="0" role="img"></canvas>
+      </section>
+      <aside id="panel" aria-label="Controls">
+        <div id="head">
+          <h1 id="layer"></h1>
+          <p id="count"></p>
+          <p id="phase"></p>
+          <p id="live" role="status" class="vh"></p>
+        </div>
+        <div id="where">
+          <p>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12z"
+              />
+              <circle cx="12" cy="12" r="3" />
+            </svg
+            >You look down from here
+          </p>
+          <div
+            id="side"
+            role="group"
+            aria-label="Cube from the side, front layer on top"
+          ></div>
+        </div>
+        <div id="transport">
+          <button type="button" id="play"></button
+          ><button type="button" id="step">Step</button
+          ><button type="button" id="restart">Restart</button
+          ><button type="button" id="skip"></button>
+        </div>
+        <div class="r">
+          <label for="speed">Speed</label><input
+            id="speed"
+            type="range"
+            min="1"
+            max="40"
+            step="1"
+          ><output id="speedv" for="speed"></output>
+        </div>
+        <div class="r">
+          <label for="size">Size</label><input
+            id="size"
+            type="range"
+            min="3"
+            max="10"
+            step="1"
+          ><output id="sizev" for="size"></output>
+        </div>
+        <fieldset>
+          <legend>View</legend>
+          <div class="seg">
+            <label
+              ><input type="radio" name="view" value="diamond">Diamond</label
+            ><label><input type="radio" name="view" value="tilt">Tilted</label
+            ><label
+              ><input type="radio" name="view" value="straight">Straight</label
+            >
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Material</legend>
+          <div class="seg">
+            <label><input type="radio" name="mat" value="paper">Cut paper</label
+            ><label><input type="radio" name="mat" value="glass">Glass</label>
+          </div>
+        </fieldset>
+        <button type="button" id="sound" aria-pressed="false"></button>
+        <fieldset id="dsound">
+          <legend>Depth as</legend>
+          <div class="seg">
+            <label
+              ><input type="radio" name="depthSound" value="octave">Pitch</label
+            ><label
+              ><input type="radio" name="depthSound" value="timbre">Tone</label
+            >
+          </div>
+          <p id="dnote" style="margin-block-start: 7px;"></p>
+        </fieldset>
+        <ul class="key">
+          <li>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect width="36" height="36" fill="#f3f3ee" />
+              <circle
+                cx="18"
+                cy="18"
+                r="9"
+                fill="#5d676b"
+                stroke="#14181a"
+                stroke-width="3"
+              />
+            </svg
+            >Hole: opens to the layer behind
+          </li>
+          <li>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect width="36" height="36" fill="#f3f3ee" />
+              <path
+                fill-rule="evenodd"
+                d="M5 5h26v26H5zM10 10v16h16V10z"
+                fill="#14181a"
+              />
+              <path
+                fill="none"
+                stroke="#fff"
+                stroke-width="1.500"
+                d="M7.500 7.500h21v21h-21z"
+              />
+            </svg
+            >Frame: opens toward you
+          </li>
+          <li>
+            <svg viewBox="0 0 36 36" aria-hidden="true">
+              <rect width="36" height="36" fill="#f3f3ee" />
+              <path
+                d="M0 18h36"
+                style="stroke: var(--band);"
+                stroke-width="17"
+              />
+              <path d="M0 18h20" stroke="#14181a" stroke-width="4" />
+              <circle cx="22" cy="18" r="8" fill="#14181a" />
+              <circle
+                cx="22"
+                cy="18"
+                r="5"
+                fill="none"
+                stroke="#fff"
+                stroke-width="2.500"
+              />
+            </svg
+            >Line and head: the path still open
+          </li>
+        </ul>
+        <p class="kbd">
+          Drag the maze to tilt it. Keys: space plays, right arrow steps, up and
+          down change layer, R restarts, E skips to the end, S is sound.
+        </p>
+      </aside>
+    </main>
+    <script type="module" src="main.ts"></script>
+  </body>
+</html>
