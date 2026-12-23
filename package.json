@@ -27,12 +27,12 @@
     "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
-    "@xstate/react": "^6.1.0",
+    "@xstate/react": "7.0.0-beta.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "styled-components": "6.6.0",
     "use-sound": "^5.0.0",
-    "xstate": "5.33.3"
+    "xstate": "6.0.0-beta.13"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.2",
@@ -51,8 +51,7 @@
     "typescript": "6.0.3",
     "vite": "^8.3.5",
     "vite-plugin-svgr": "^5.2.0",
-    "vitest": "5.0.5",
-    "xstate-v6": "npm:xstate@6.0.0-beta.13"
+    "vitest": "5.0.5"
   },
   "trustedDependencies": []
 }

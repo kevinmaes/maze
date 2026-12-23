@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { renderWithAppMachine } from '../../test/renderWithAppMachine';
 import { Levers } from './Levers';
 
@@ -11,24 +11,22 @@ describe('Levers', () => {
     ['Grid Columns', 'gridColumns', 5],
     ['Grid Rows', 'gridRows', 5],
   ] as const)(
-    'sends a generation parameter event when %s changes',
+    'updates only its generation parameter when %s changes',
     (label, name, value) => {
       const { actor } = renderWithAppMachine(<Levers />);
-      const send = vi.spyOn(actor, 'send');
+      const params = actor.getSnapshot().context.generationParams;
       const slider = screen.getByRole('slider', { name: new RegExp(label) });
 
       // user-event does not support dragging range inputs; dispatch their change event.
       fireEvent.change(slider, { target: { value: String(value) } });
 
-      expect(send).toHaveBeenCalledWith({
-        type: 'generation.param.set',
-        generationParam: { name, value },
+      expect(actor.getSnapshot().context.generationParams).toEqual({
+        ...params,
+        [name]: value,
       });
-      expect(actor.getSnapshot().context.generationParams[name]).toBe(value);
       expect(
         screen.getByRole('slider', { name: `${label} (${value})` })
       ).toHaveValue(String(value));
-      send.mockRestore();
     }
   );
 

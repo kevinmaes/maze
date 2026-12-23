@@ -5,12 +5,12 @@
     "": {
       "name": "maze",
       "dependencies": {
-        "@xstate/react": "^6.1.0",
+        "@xstate/react": "7.0.0-beta.1",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "styled-components": "6.6.0",
         "use-sound": "^5.0.0",
-        "xstate": "5.33.3",
+        "xstate": "6.0.0-beta.13",
       },
       "devDependencies": {
         "@biomejs/biome": "2.6.2",
@@ -30,7 +30,6 @@
         "vite": "^8.3.5",
         "vite-plugin-svgr": "^5.2.0",
         "vitest": "5.0.5",
-        "xstate-v6": "npm:xstate@6.0.0-beta.13",
       },
     },
   },
@@ -356,7 +355,7 @@
 
     "@vitest/spy": ["@vitest/spy@5.0.5", "", {}, "sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw=="],
 
-    "@xstate/react": ["@xstate/react@6.1.0", "", { "dependencies": { "use-isomorphic-layout-effect": "^1.1.2", "use-sync-external-store": "^1.2.0" }, "peerDependencies": { "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "xstate": "^5.28.0" }, "optionalPeers": ["xstate"] }, "sha512-ep9F0jGTI63B/jE8GHdMpUqtuz7yRebNaKv8EMUaiSi29NOglywc2X2YSOV/ygbIK+LtmgZ0q9anoEA2iBSEOw=="],
+    "@xstate/react": ["@xstate/react@7.0.0-beta.1", "", { "dependencies": { "use-isomorphic-layout-effect": "^1.1.2", "use-sync-external-store": "^1.2.0" }, "peerDependencies": { "react": "^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0", "xstate": "^6.0.0-beta.8" } }, "sha512-Myu3UVlHJ30xYioW5uHypSlCJ0yxek7/BJ9eObypXZOPzSyjE1pG1HQ14lHLQ0Saifpfd1XVhZyoaYFnxJnGTQ=="],
 
     "ansi-regex": ["ansi-regex@5.0.1", "", {}, "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ=="],
 
@@ -670,9 +669,7 @@
 
     "xmlchars": ["xmlchars@2.2.0", "", {}, "sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw=="],
 
-    "xstate": ["xstate@5.33.3", "", {}, "sha512-AnDRjS/GyKHmbA1PyhVCYBqYsA7EGe3KGgeD0ht3NFsXzoz7leX/HQDFX9QlHFJ/ltLHPsgChJYwPzRvB/0b4g=="],
-
-    "xstate-v6": ["xstate@6.0.0-beta.13", "", { "bin": { "xstate": "./bin/xstate.js" } }, "sha512-RyoiIi6WhouQLkiIR4tyxaZwJAXFE7gayDE4j3q/cv1H3vXCPrivtLu35h7hivJ2lccsM+RfEuhnOqXStDQjMw=="],
+    "xstate": ["xstate@6.0.0-beta.13", "", { "bin": { "xstate": "./bin/xstate.js" } }, "sha512-RyoiIi6WhouQLkiIR4tyxaZwJAXFE7gayDE4j3q/cv1H3vXCPrivtLu35h7hivJ2lccsM+RfEuhnOqXStDQjMw=="],
 
     "yallist": ["yallist@3.1.1", "", {}, "sha512-a4UGQaWPH59mOXUYnAG2ewncQS4i4F43Tv3JoAM+s2VDAmS9NsK8GpDMLrCHPksFT7h3K6TOoUNn2pb7RoXx4g=="],
 
