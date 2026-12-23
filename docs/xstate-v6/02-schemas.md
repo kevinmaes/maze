@@ -156,7 +156,7 @@ There is a cost too. In our test build, one small Zod object added about 20 kB g
 
 ### Why is there a new file?
 
-v5 and v6 are installed side by side, and [the approach](README.md#the-approach) builds the v6 machine in its own file until the app switches over. In this step it had only two states, and `Initializing` did nothing yet.
+v5 and v6 were installed side by side at this point, and [the approach](README.md#the-approach) built the v6 machine in its own file until the app switched over. In this step it had only two states, and `Initializing` did nothing yet.
 
 ## Check yourself
 

@@ -3,7 +3,7 @@
 <!-- BADGER:BEGIN_INSERTION -->
 
 [![React](https://img.shields.io/badge/React-19.1.0-61DAFB?style=flat-square&logo=react)](https://react.dev)
-[![XState](https://img.shields.io/badge/XState-5.20.0-121212?style=flat-square&logo=xstate)](https://xstate.js.org)
+[![XState](https://img.shields.io/badge/XState-6.0.0--beta.13-121212?style=flat-square&logo=xstate)](https://xstate.js.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org)
 [![Howler](https://img.shields.io/badge/Howler-2.2.4-FF6B6B?style=flat-square&logo=javascript)](https://howlerjs.com)
 
