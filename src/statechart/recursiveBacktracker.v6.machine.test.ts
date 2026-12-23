@@ -99,6 +99,41 @@ describe('recursiveBacktrackerMachine (XState v6)', () => {
     expect(visitedCount()).toBe(4);
   });
 
+  it('finishes a 3x3 maze and outputs it with every cell visited', () => {
+    const { actor, clock, visitedCount } = start();
+    actor.send({ type: 'generation.start' });
+
+    // Whatever the path, each tick visits one new cell, backtracking first if needed.
+    for (let visited = 2; visited <= 9; visited++) {
+      clock.increment(50);
+      expect(visitedCount()).toBe(visited);
+    }
+    expect(actor.getSnapshot().status).toBe('active');
+
+    // The next tick has nowhere left to go, so it unwinds the whole path.
+    clock.increment(50);
+
+    const { value, status, output, context } = actor.getSnapshot();
+    expect(value).toBe('Finished');
+    expect(status).toBe('done');
+    expect(output).toBe(context.generation?.maze);
+    expect(output?.cells.every((cell) => cell.visited)).toBe(true);
+    expect(output?.cells.every((cell) => cell.backtracked)).toBe(true);
+    expect(context.generation?.cursorIndex).toBeNull();
+    // The input maze is never mutated.
+    expect(countVisited(context.maze)).toBe(0);
+  });
+
+  it('keeps its context serializable', () => {
+    const { actor, clock } = start();
+    actor.send({ type: 'generation.start' });
+
+    clock.increment(200);
+
+    const { context } = actor.getSnapshot();
+    expect(JSON.parse(JSON.stringify(context))).toEqual(context);
+  });
+
   it('leaves generation empty on a step before start', () => {
     const { actor } = start();
 
