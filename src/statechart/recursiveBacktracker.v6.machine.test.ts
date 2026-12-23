@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createActor } from 'xstate-v6';
+import { createActor, SimulatedClock } from 'xstate-v6';
 import { createMaze } from '../maze/grid';
 import { countVisited } from '../test/fixtures';
 import { recursiveBacktrackerMachine } from './recursiveBacktracker.v6.machine';
@@ -10,30 +10,40 @@ const input = {
   canPlay: true,
 };
 
-const start = () => createActor(recursiveBacktrackerMachine, { input }).start();
+// At 20 fps, one tick is 50 ms.
+function start() {
+  const clock = new SimulatedClock();
+  const actor = createActor(recursiveBacktrackerMachine, {
+    clock,
+    input,
+  }).start();
+  const visitedCount = () =>
+    countVisited(actor.getSnapshot().context.generation?.maze);
+  return { actor, clock, visitedCount };
+}
 
 describe('recursiveBacktrackerMachine (XState v6)', () => {
   it('starts idle with its input in context', () => {
-    const snapshot = start().getSnapshot();
+    const snapshot = start().actor.getSnapshot();
 
     expect(snapshot.value).toBe('Generation Idle');
     expect(snapshot.context).toEqual({ ...input, generation: null });
   });
 
   it('visits the start cell on generation.start', () => {
-    const actor = start();
+    const { actor, visitedCount } = start();
 
     actor.send({ type: 'generation.start' });
 
     const { value, context } = actor.getSnapshot();
     expect(value).toBe('Initializing');
-    expect(countVisited(context.generation?.maze)).toBe(1);
+    expect(visitedCount()).toBe(1);
     // The patch leaves the other keys alone, and the input maze is untouched.
     expect(context).toMatchObject(input);
   });
 
   it('sets canPlay on pause and play without losing progress', () => {
-    const actor = start();
+    const { actor, visitedCount } = start();
     actor.send({ type: 'generation.start' });
     const { generation } = actor.getSnapshot().context;
 
@@ -49,21 +59,48 @@ describe('recursiveBacktrackerMachine (XState v6)', () => {
     const playing = actor.getSnapshot();
     expect(playing.value).toBe('Advancing');
     expect(playing.context.canPlay).toBe(true);
-    expect(countVisited(playing.context.generation?.maze)).toBe(2);
+    expect(visitedCount()).toBe(2);
   });
 
-  it('visits one more cell per step', () => {
-    const actor = start();
+  it('visits one cell per tick and rests in Advancing between ticks', () => {
+    const { actor, clock, visitedCount } = start();
     actor.send({ type: 'generation.start' });
 
-    actor.send({ type: 'controls.step.forward' });
+    clock.increment(49);
+    expect(visitedCount()).toBe(1);
 
+    clock.increment(1);
+    expect(visitedCount()).toBe(2);
     expect(actor.getSnapshot().value).toBe('Advancing');
-    expect(countVisited(actor.getSnapshot().context.generation?.maze)).toBe(2);
+
+    clock.increment(50);
+    expect(visitedCount()).toBe(3);
+    expect(actor.getSnapshot().value).toBe('Advancing');
+  });
+
+  it('holds progress while paused and advances exactly one cell per step', () => {
+    const { actor, clock, visitedCount } = start();
+    actor.send({ type: 'generation.start' });
+    actor.send({ type: 'controls.pause' });
+    const paused = actor.getSnapshot().context.generation;
+
+    clock.increment(500);
+    expect(visitedCount()).toBe(1);
+    expect(actor.getSnapshot().context.generation).toBe(paused);
+
+    actor.send({ type: 'controls.step.forward' });
+    expect(visitedCount()).toBe(2);
+    clock.increment(500);
+    expect(visitedCount()).toBe(2);
+
+    actor.send({ type: 'controls.play' });
+    expect(visitedCount()).toBe(3);
+    clock.increment(50);
+    expect(visitedCount()).toBe(4);
   });
 
   it('leaves generation empty on a step before start', () => {
-    const actor = start();
+    const { actor } = start();
 
     actor.send({ type: 'controls.step.forward' });
 
@@ -71,7 +108,7 @@ describe('recursiveBacktrackerMachine (XState v6)', () => {
   });
 
   it('rejects an undeclared event at compile time and ignores it at runtime', () => {
-    const actor = start();
+    const { actor } = start();
 
     // @ts-expect-error 'generation.begin' is not declared in schemas.events
     actor.send({ type: 'generation.begin' });
