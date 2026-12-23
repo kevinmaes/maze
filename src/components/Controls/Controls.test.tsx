@@ -99,6 +99,31 @@ describe('Controls', () => {
     expect(countVisited(generationMaze(actor))).toBe(1);
   });
 
+  it('leaves arrow keys to a focused slider but keeps Enter, Space, and Escape', async () => {
+    const { actor, clock, user } = renderWithAppMachine(
+      <>
+        <input type="range" />
+        <Controls />
+      </>
+    );
+    const visitedCount = () => countVisited(generationMaze(actor));
+    act(() => screen.getByRole('slider').focus());
+
+    await user.keyboard('{Enter}');
+    expect(button('Pause')).toBeEnabled();
+    await user.keyboard(' ');
+    expect(button('Step forward')).toBeEnabled();
+    await user.keyboard('{ArrowRight}');
+    expect(visitedCount()).toBe(1);
+    await user.keyboard('{Escape}');
+    expect(button('Stop')).toBeDisabled();
+
+    await user.keyboard('{Enter}');
+    finish(actor, clock);
+    await user.keyboard('{ArrowLeft}');
+    expect(actor.getSnapshot().matches('Done')).toBe(true);
+  });
+
   describe('step forward flash', () => {
     beforeEach(() => {
       vi.useFakeTimers();
