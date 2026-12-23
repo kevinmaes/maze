@@ -27,6 +27,7 @@ export const appMachine = setup({
       'controls.stop': types<void>(),
       'controls.pause': types<void>(),
       'controls.step.forward': types<void>(),
+      'app.restart': types<void>(),
       'generation.param.set': types<{
         generationParam: { name: string; value: number };
       }>(),
@@ -79,6 +80,11 @@ export const appMachine = setup({
           fps: context.generationParams.fps,
           maze: context.maze,
         }),
+        // Keep the finished maze for drawing after the algorithm actor stops.
+        onDone: ({ event }) => ({
+          target: 'Done',
+          context: { maze: event.output },
+        }),
       },
       states: {
         Initializing: {
@@ -120,6 +126,11 @@ export const appMachine = setup({
             },
           },
         },
+      },
+    },
+    Done: {
+      on: {
+        'app.restart': { target: '#app.Idle' },
       },
     },
   },
