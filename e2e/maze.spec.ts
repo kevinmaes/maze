@@ -288,8 +288,7 @@ test('audio toggles work during a run without interrupting it', async ({
   canvas,
 }) => {
   const mute = button(page, 'Mute/Unmute');
-  // #1665: the volume label is not linked to its input yet.
-  const volume = page.getByTestId('audio-volume');
+  const volume = lever(page, 'Volume');
   await expect(volume).toBeDisabled();
   await page.keyboard.press('Enter');
   await expectAnimating(page, canvas, 2);
@@ -311,11 +310,13 @@ test('audio toggles work during a run without interrupting it', async ({
   await expectPlaying(page);
   await expectAnimating(page, canvas, 2);
 
-  // With an audio button focused, Space still pauses and does not toggle it.
+  // With an audio button focused, Space presses it and does not pause.
+  await mute.focus();
   await page.keyboard.press('Space');
-  await expectPaused(page);
+  await expect(volume).toBeEnabled();
+  await expectPlaying(page);
+  await page.keyboard.press('Space');
   await expect(volume).toBeDisabled();
-  await page.keyboard.press('Space');
   await expectPlaying(page);
   await finish(page, canvas);
 });

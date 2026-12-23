@@ -30,7 +30,23 @@ describe.each([
     expect(press(key)).toBe(true);
   });
 
-  it.each(['Enter', ' '])('reserves "%s" for the global shortcuts', (key) => {
-    expect(press(key)).toBe(false);
-  });
+  it.each(['Enter', ' '])(
+    'reserves "%s" on a slider for the global shortcuts',
+    (key) => {
+      expect(press(key)).toBe(false);
+    }
+  );
+});
+
+it.each([
+  ['Enter', 'Mute/Unmute'],
+  [' ', 'Mute/Unmute'],
+  ['Enter', 'Scale'],
+  [' ', 'Scale'],
+])('leaves "%s" on the %s button to the browser', (key, name) => {
+  renderWithAppMachine(<Audio />);
+
+  expect(fireEvent.keyDown(screen.getByRole('button', { name }), { key })).toBe(
+    true
+  );
 });

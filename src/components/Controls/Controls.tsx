@@ -14,7 +14,7 @@ import {
 } from '../../statechart/app.machine';
 import { Keyboard } from '../Keyboard/Keyboard';
 import { HiddenLabel } from '../shared/form.css';
-import { isFromSlider } from '../shared/keyboard';
+import { isFromButton, isFromSlider } from '../shared/keyboard';
 import {
   ControlButton,
   ControlsContainer,
@@ -66,10 +66,21 @@ export function Controls() {
   const [flashStepForward, setFlashStepForward] = useState(false);
   const flashTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // Whether the last Enter or Space press started on a button.
+  const isButtonPressRef = useRef(false);
+
   useEffect(() => () => clearTimeout(flashTimeoutRef.current), []);
 
   const keyHandlers = {
     keydown: (event: KeyboardEvent) => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        if (!event.repeat) {
+          isButtonPressRef.current = isFromButton(event);
+        } else if (event.key === 'Enter' && isFromButton(event)) {
+          // Holding Enter would otherwise click the button over and over.
+          event.preventDefault();
+        }
+      }
       if (event.key === 'ArrowRight' && !isFromSlider(event)) {
         if (state.can({ type: 'controls.step.forward' })) {
           setFlashStepForward(true);
@@ -87,6 +98,12 @@ export function Controls() {
       switch (event.key) {
         case ' ':
         case 'Enter': {
+          // The browser already clicks the button. Checking the key press, not
+          // its release, covers buttons that lose focus when they get disabled.
+          if (isButtonPressRef.current) {
+            isButtonPressRef.current = false;
+            break;
+          }
           if (state.can({ type: 'controls.play' })) {
             actorRef.send({ type: 'controls.play' });
           }
@@ -121,11 +138,6 @@ export function Controls() {
       currentTarget: { id },
     } = event;
 
-    // Prevent state change if button not actually clicked
-    // It means it was from a keyboard event while focused (Space or Enter).
-    if (event.detail === 0) {
-      return;
-    }
     const eventObj = { type: id } as EventFrom<typeof appMachine>;
     actorRef.send(eventObj);
   }

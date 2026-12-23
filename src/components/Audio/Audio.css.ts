@@ -37,12 +37,17 @@ export const Toggle = styled.button<{ $on: boolean }>`
   height: 25px;
   position: relative;
   border-radius: 25px;
-  outline: none;
   background: ${(props) => (props.$on ? '#7A9EC0' : 'darkgray')};
   transition: background 0.2s ease-out;
   border: none;
   cursor: pointer;
   margin-right: 10px;
+
+  &:focus-visible {
+    /* At least Lc 60 (APCA) on every color of the page gradient. */
+    outline: 3px solid #1e40af;
+    outline-offset: 2px;
+  }
 
   &::after {
     content: '';

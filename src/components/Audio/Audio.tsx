@@ -143,12 +143,12 @@ export function Audio() {
             <SoundOn fill={getIconFillColor(!isMuted)} />
           )}
         </AudioControlButton>
-        <HiddenLabel htmlFor="volume">Volumne</HiddenLabel>
+        <HiddenLabel htmlFor="volume">Volume</HiddenLabel>
         <Volume
-          data-testid="audio-volume"
+          id="volume"
           disabled={isMuted}
           type="range"
-          name="volumne"
+          name="volume"
           value={volume}
           min="0"
           max="1"

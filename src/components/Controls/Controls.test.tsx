@@ -124,6 +124,38 @@ describe('Controls', () => {
     expect(actor.getSnapshot().matches('Done')).toBe(true);
   });
 
+  it.each([
+    ['Enter', '{Enter}'],
+    ['Space', ' '],
+  ])('presses the focused button once with %s', async (_name, key) => {
+    const { actor, clock, user } = renderWithAppMachine(<Controls />);
+    const visitedCount = () => countVisited(generationMaze(actor));
+    const press = async (name: string) => {
+      act(() => button(name).focus());
+      await user.keyboard(key);
+    };
+
+    await press('Play');
+    expect(actor.getSnapshot().matches({ Generating: 'Playing' })).toBe(true);
+    await press('Pause');
+    expect(actor.getSnapshot().matches({ Generating: 'Paused' })).toBe(true);
+    expect(visitedCount()).toBe(1);
+    await press('Step forward');
+    expect(actor.getSnapshot().matches({ Generating: 'Paused' })).toBe(true);
+    expect(visitedCount()).toBe(2);
+    await press('Stop');
+    expect(actor.getSnapshot().matches({ Generating: 'Initializing' })).toBe(
+      true
+    );
+
+    await press('Play');
+    finish(actor, clock);
+    await press('Restart');
+    expect(actor.getSnapshot().matches({ Generating: 'Initializing' })).toBe(
+      true
+    );
+  });
+
   describe('step forward flash', () => {
     beforeEach(() => {
       vi.useFakeTimers();

@@ -5,6 +5,7 @@ import {
   drawing,
   expectAnimating,
   expectDone,
+  expectFrozen,
   expectHeld,
   expectPaused,
   expectPlaying,
@@ -22,10 +23,8 @@ const LEVERS = [
   { name: 'Grid Rows', min: 5, max: 25, step: 5 },
 ];
 
-// #1665: the volume label is not linked to its input yet.
-const volumeSlider = (page: Page) => page.getByTestId('audio-volume');
+const volumeSlider = (page: Page) => lever(page, 'Volume');
 
-/** Unmutes by mouse, because only the shortcuts use Space and Enter. */
 async function focusVolume(page: Page) {
   await button(page, 'Mute/Unmute').click();
   await expect(volumeSlider(page)).toBeEnabled();
@@ -112,6 +111,7 @@ test('arrow keys on the volume slider do not step or restart the maze', async ({
   await expect(volume).toHaveValue('0.6');
   expect(await drawing(page, canvas)).not.toBe(paused);
 
+  await volume.focus();
   await page.keyboard.press('Space');
   const finished = await finish(page, canvas);
   await volume.focus();
@@ -154,4 +154,114 @@ test('Enter, Space and Escape stay shortcuts on a focused slider', async ({
   // Scrolling is animated in real time, so give it time to show up.
   await page.waitForTimeout(300);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('turns the sound on with only the keyboard, from page load', async ({
+  page,
+}) => {
+  await page.goto('/');
+  for (const { name } of LEVERS) {
+    await page.keyboard.press('Tab');
+    await expect(lever(page, name)).toBeFocused();
+  }
+  await page.keyboard.press('Tab');
+  await expect(button(page, 'Mute/Unmute')).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(volumeSlider(page)).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(volumeSlider(page)).toHaveValue('0.6');
+  await expectReadyToStart(page);
+});
+
+for (const key of ['Space', 'Enter']) {
+  /** Holds the key long enough for the browser to repeat it. */
+  async function hold(page: Page) {
+    for (let press = 0; press < 4; press++) await page.keyboard.down(key);
+    await page.keyboard.up(key);
+  }
+
+  for (const [action, press] of [
+    ['pressing', (page: Page) => page.keyboard.press(key)],
+    ['holding', hold],
+  ] as const) {
+    test(`${action} ${key} on a sound button toggles it once`, async ({
+      page,
+      canvas,
+    }) => {
+      const volume = volumeSlider(page);
+      await page.keyboard.press('Enter');
+      await expectPlaying(page);
+
+      await button(page, 'Mute/Unmute').focus();
+      await press(page);
+      await expect(volume).toBeEnabled();
+      await press(page);
+      await expect(volume).toBeDisabled();
+
+      await button(page, 'Scale').focus();
+      await press(page);
+      await expect(button(page, 'Arpeggio')).toBeFocused();
+      await press(page);
+      await expect(button(page, 'Scale')).toBeFocused();
+
+      // The maze kept playing, and the other shortcuts still work here.
+      await expectPlaying(page);
+      await expectAnimating(page, canvas, 2);
+      await page.keyboard.press('Escape');
+      await expectReadyToStart(page);
+    });
+
+    test(`${action} ${key} on a playback button does what it says once`, async ({
+      page,
+      canvas,
+    }) => {
+      await button(page, 'Play').focus();
+      await press(page);
+      await expectPlaying(page);
+      await expectAnimating(page, canvas, 2);
+      await expect(button(page, 'Pause')).toBeFocused();
+      await press(page);
+      await expectPaused(page);
+      await expectHeld(page, canvas);
+
+      const paused = await drawing(page, canvas);
+      await button(page, 'Step forward').focus();
+      await press(page);
+      expect(await drawing(page, canvas)).not.toBe(paused);
+      await expectPaused(page);
+      await expectHeld(page, canvas);
+
+      // Stop and Restart lose focus here, which must not start a new run.
+      await button(page, 'Stop').focus();
+      await press(page);
+      await expectReadyToStart(page);
+      await expectFrozen(page, canvas);
+
+      await button(page, 'Play').focus();
+      await press(page);
+      await finish(page, canvas);
+      await button(page, 'Restart').focus();
+      await press(page);
+      await expectReadyToStart(page);
+      await expectFrozen(page, canvas);
+    });
+  }
+}
+
+test('shows a focus outline on the Scale switch', async ({ page, canvas }) => {
+  await expect(canvas).toBeVisible();
+  const outline = () =>
+    button(page, 'Scale').evaluate((element) => {
+      const { outlineStyle, outlineWidth, outlineColor } =
+        getComputedStyle(element);
+      return `${outlineStyle} ${outlineWidth} ${outlineColor}`;
+    });
+
+  await button(page, 'Mute/Unmute').focus();
+  expect(await outline()).toContain('none');
+  await page.keyboard.press('Tab');
+  await expect(button(page, 'Scale')).toBeFocused();
+  // Lc 60 or more (APCA) on every color of the page gradient.
+  expect(await outline()).toBe('solid 3px rgb(30, 64, 175)');
 });

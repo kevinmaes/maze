@@ -5,13 +5,19 @@ export function isFromSlider({ target }: KeyboardEvent) {
   return target instanceof HTMLInputElement && target.type === 'range';
 }
 
+/** Whether a key event comes from a button, which Enter and Space press. */
+export function isFromButton({ target }: Pick<Event, 'target'>) {
+  return target instanceof HTMLButtonElement;
+}
+
 /**
- * Keeps Enter and Space for the global shortcuts in `Controls`. Otherwise they
- * would also click a button in the form, and Space would scroll the page.
- * Every other key, such as Tab and the arrow keys, keeps its browser behavior.
+ * Keeps Enter and Space on a form's sliders for the global shortcuts in
+ * `Controls`. Otherwise Enter would also click the form's first button, and
+ * Space would scroll the page. Buttons and other keys keep their browser
+ * behavior.
  */
 export function reserveEnterAndSpace(event: React.KeyboardEvent) {
-  if (event.key === 'Enter' || event.key === ' ') {
+  if ((event.key === 'Enter' || event.key === ' ') && !isFromButton(event)) {
     event.preventDefault();
   }
 }

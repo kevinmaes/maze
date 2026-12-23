@@ -7,8 +7,7 @@ describe('Audio', () => {
   it('starts muted, enables volume when unmuted, and preserves volume across toggles', async () => {
     const { user } = renderWithAppMachine(<Audio />);
     const mute = screen.getByRole('button', { name: 'Mute/Unmute' });
-    // #1665: the volume label is not linked to its input yet.
-    const volume = screen.getByTestId('audio-volume');
+    const volume = screen.getByRole('slider', { name: 'Volume' });
     expect(volume).toBeDisabled();
     expect(volume).toHaveValue('0.5');
 
