@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createActor, SimulatedClock } from 'xstate-v6';
 import { createMaze } from '../maze/grid';
 import { countVisited } from '../test/fixtures';
@@ -122,6 +122,52 @@ describe('recursiveBacktrackerMachine (XState v6)', () => {
     expect(context.generation?.cursorIndex).toBeNull();
     // The input maze is never mutated.
     expect(countVisited(context.maze)).toBe(0);
+  });
+
+  it('models each algorithm phase as a state', () => {
+    // 3x1 maze starting in the middle; Math.random 0 always picks the first neighbor.
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const clock = new SimulatedClock();
+    const phases: unknown[] = [];
+    const actor = createActor(recursiveBacktrackerMachine, {
+      clock,
+      input: {
+        ...input,
+        maze: createMaze({ columns: 3, rows: 1, startIndex: 1 }),
+      },
+      inspect: (event) => {
+        if (event.type !== '@xstate.transition') return;
+        for (const { target } of event.microsteps) {
+          phases.push(target?.[0]?.key);
+        }
+      },
+    }).start();
+
+    try {
+      actor.send({ type: 'generation.start' });
+      for (let tick = 0; tick < 3; tick++) clock.increment(50);
+
+      expect(actor.getSnapshot().status).toBe('done');
+      expect(phases).toEqual([
+        'Initializing',
+        // Tick 1: 1 → 2 (Right).
+        'Seeking',
+        'Advancing',
+        // Tick 2: 2 is a dead end; back to 1, then 1 → 0.
+        'Seeking',
+        'Backtracking',
+        'Seeking',
+        'Advancing',
+        // Tick 3: 0 and 1 are dead ends; back at the start.
+        'Seeking',
+        'Backtracking',
+        'Seeking',
+        'Backtracking',
+        'Finished',
+      ]);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('keeps its context serializable', () => {
