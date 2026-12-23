@@ -26,16 +26,18 @@ The [v6 announcement](https://stately.ai/blog/2026-11-05-xstate-v6-beta) says mo
 
 ## Lessons
 
-| Lesson                                                | v5                              | v6                                  | Pull request                                         |
-| ----------------------------------------------------- | ------------------------------- | ----------------------------------- | ---------------------------------------------------- |
-| [1. Object targets](01-object-targets.md)             | `'Playing'`                     | `{ target: 'Playing' }`             | [#1711](https://github.com/kevinmaes/maze/pull/1711) |
-| [2. Schemas](02-schemas.md)                           | `types: {} as { … }`            | `schemas: { … }`                    | [#1712](https://github.com/kevinmaes/maze/pull/1712) |
-| [3. Context patches](03-context-patches.md)           | `assign({ … })`                 | `return { context: { … } }`         | [#1713](https://github.com/kevinmaes/maze/pull/1713) |
-| [4. Conditions as code](04-conditions-as-code.md)     | `guard: 'can play'`             | `if (!context.canPlay) return;`     | [#1714](https://github.com/kevinmaes/maze/pull/1714) |
-| [5. One `always` function](05-one-always-function.md) | An array of guarded transitions | One function with `if` and `return` | [#1715](https://github.com/kevinmaes/maze/pull/1715) |
-| [6. One inspection event](06-one-inspection-event.md) | An event per step               | One event that lists its steps      | [#1716](https://github.com/kevinmaes/maze/pull/1716) |
+| Lesson                                                | v5                                | v6                                             | Pull request                                         |
+| ----------------------------------------------------- | --------------------------------- | ---------------------------------------------- | ---------------------------------------------------- |
+| [1. Object targets](01-object-targets.md)             | `'Playing'`                       | `{ target: 'Playing' }`                        | [#1711](https://github.com/kevinmaes/maze/pull/1711) |
+| [2. Schemas](02-schemas.md)                           | `types: {} as { … }`              | `schemas: { … }`                               | [#1712](https://github.com/kevinmaes/maze/pull/1712) |
+| [3. Context patches](03-context-patches.md)           | `assign({ … })`                   | `return { context: { … } }`                    | [#1713](https://github.com/kevinmaes/maze/pull/1713) |
+| [4. Conditions as code](04-conditions-as-code.md)     | `guard: 'can play'`               | `if (!context.canPlay) return;`                | [#1714](https://github.com/kevinmaes/maze/pull/1714) |
+| [5. One `always` function](05-one-always-function.md) | An array of guarded transitions   | One function with `if` and `return`            | [#1715](https://github.com/kevinmaes/maze/pull/1715) |
+| [6. One inspection event](06-one-inspection-event.md) | An event per step                 | One event that lists its steps                 | [#1716](https://github.com/kevinmaes/maze/pull/1716) |
+| [7. Messages to a child](07-messages-to-a-child.md)   | `actions: sendTo('child', event)` | `enq.sendTo(children.child, event)`            | [#1718](https://github.com/kevinmaes/maze/pull/1718) |
+| [8. The child's result](08-the-childs-result.md)      | `onDone: { actions, target }`     | `onDone: ({ event }) => ({ target, context })` | [#1719](https://github.com/kevinmaes/maze/pull/1719) |
 
-Later lessons are added with their own pull requests. Lesson numbers are one behind the step numbers in the issue, because step 1 only added end-to-end tests ([#1710](https://github.com/kevinmaes/maze/pull/1710)).
+Later lessons are added with their own pull requests. Step 1 in the issue only added end-to-end tests ([#1710](https://github.com/kevinmaes/maze/pull/1710)), so lessons 1 to 6 are steps 2 to 7. Lessons 7 and 8 share step 8.
 
 ## The approach
 
@@ -70,7 +72,7 @@ One by one. Each step is a small pull request merged into `dev`. That is safe be
 
 ### Are all the machines really duplicated?
 
-Yes, but only for a while, and there are only two. The maze generator (`recursiveBacktracker`) is copied first, over lessons 2 to 5. The app machine is copied in a later step. The last step leaves one copy of each.
+Yes, but only for a while, and there are only two. The maze generator (`recursiveBacktracker`) is copied first, over lessons 2 to 5. The app machine follows in lessons 7 and 8. The last step leaves one copy of each.
 
 The copies don't make the migration safe by themselves. The tests do. The copies let us compare both versions while the app keeps working.
 

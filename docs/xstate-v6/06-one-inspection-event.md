@@ -21,7 +21,7 @@ inspect: (event: InspectionEvent) => {
 },
 ```
 
-v6, from [`recursiveBacktracker.v6.machine.test.ts`](https://github.com/kevinmaes/maze/blob/c7be2d091213e69bdc31cad55c0283676f2de855/src/statechart/recursiveBacktracker.v6.machine.test.ts#L138-L143):
+v6, from [`recursiveBacktracker.v6.machine.test.ts`](https://github.com/kevinmaes/maze/blob/f560766bfa41bba4f796f8d623572e9106c88ae1/src/statechart/recursiveBacktracker.v6.machine.test.ts#L138-L143):
 
 ```ts
 inspect: (event) => {
@@ -141,4 +141,4 @@ Whether it exercised the behavior you care about. Here the default run never fir
 
 Tested on XState `6.0.0-beta.13` and `5.33.3`. The `verify` runs compared beta 13 with v5 `5.33.5`.
 
-Previous: [One `always` function](05-one-always-function.md) | [All lessons](README.md)
+Previous: [One `always` function](05-one-always-function.md) | [All lessons](README.md) | Next: [Messages to a child](07-messages-to-a-child.md)
