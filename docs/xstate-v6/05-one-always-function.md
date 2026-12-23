@@ -77,6 +77,7 @@ We found no reason in the docs for this change on its own. It follows the same r
 ### `entry` runs first, then `always`
 
 When the machine enters a state:
+
 1. `entry` runs, and the context it returns is applied.
 2. `always` runs and sees that new context.
 3. Subscribers are told once, after the machine settles.
