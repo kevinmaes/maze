@@ -1,5 +1,5 @@
-import { act, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { countVisited, generationMaze } from '../../test/fixtures';
 import { renderWithAppMachine } from '../../test/renderWithAppMachine';
 import { Controls } from './Controls';
@@ -97,5 +97,55 @@ describe('Controls', () => {
     await user.keyboard('{ArrowRight}{ArrowLeft}');
     expect(actor.getSnapshot().matches({ Generating: 'Playing' })).toBe(true);
     expect(countVisited(generationMaze(actor))).toBe(1);
+  });
+
+  describe('step forward flash', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    const isFlashing = () =>
+      getComputedStyle(button('Step forward')).animation !== '';
+    const stepForward = () =>
+      fireEvent.keyDown(document, { key: 'ArrowRight' });
+    const advance = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+
+    function renderPaused() {
+      const view = renderWithAppMachine(<Controls />);
+      fireEvent.keyUp(document, { key: 'Enter' });
+      fireEvent.keyUp(document, { key: ' ' });
+      expect(button('Step forward')).toBeEnabled();
+      return view;
+    }
+
+    it('leaves no timer behind when unmounted during a flash', () => {
+      const { unmount } = renderPaused();
+      stepForward();
+      advance(100);
+      expect(isFlashing()).toBe(true);
+      expect(vi.getTimerCount()).toBe(1);
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('flashes for 200 ms after the last of two quick steps', () => {
+      renderPaused();
+      expect(isFlashing()).toBe(false);
+
+      stepForward();
+      advance(150);
+      stepForward();
+      advance(199);
+      expect(isFlashing()).toBe(true);
+
+      advance(1);
+      expect(isFlashing()).toBe(false);
+    });
   });
 });

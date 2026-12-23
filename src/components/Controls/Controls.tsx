@@ -1,6 +1,6 @@
 import { useSelector } from '@xstate/react';
 import type React from 'react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { EventFrom } from 'xstate';
 import Pause from '../../assets/svg/controls/pause.svg?react';
 import Play from '../../assets/svg/controls/play.svg?react';
@@ -63,13 +63,21 @@ export function Controls() {
   const state = useSelector(actorRef, (state) => state);
 
   const [flashStepForward, setFlashStepForward] = useState(false);
+  const flashTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(flashTimeoutRef.current), []);
 
   const keyHandlers = {
     keydown: (event: KeyboardEvent) => {
       if (event.key === 'ArrowRight') {
         if (state.can({ type: 'controls.step.forward' })) {
           setFlashStepForward(true);
-          setTimeout(() => setFlashStepForward(false), 200);
+          // Restart the countdown so an earlier step can't cut this flash short.
+          clearTimeout(flashTimeoutRef.current);
+          flashTimeoutRef.current = setTimeout(
+            () => setFlashStepForward(false),
+            200
+          );
           actorRef.send({ type: 'controls.step.forward' });
         }
       }
