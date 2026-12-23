@@ -3,6 +3,12 @@ import { createActor, SimulatedClock } from 'xstate-v6';
 import { countVisited } from '../test/fixtures';
 import { appMachine } from './app.v6.machine';
 
+type ControlType =
+  | 'controls.play'
+  | 'controls.pause'
+  | 'controls.stop'
+  | 'controls.step.forward';
+
 // At the default 20 fps, one tick is 50 ms.
 function start() {
   const clock = new SimulatedClock();
@@ -99,17 +105,90 @@ describe('appMachine (XState v6)', () => {
 
   it('sends nothing to the child when asked what it can do', () => {
     const { actor, child } = start();
+    // Even an event the child ignores would notify its subscribers.
+    const expectNothingSent = (ask: () => void) => {
+      const before = child()?.getSnapshot();
+      const notified = vi.fn();
+      const subscription = child()?.subscribe(notified);
+
+      ask();
+
+      expect(notified).not.toHaveBeenCalled();
+      expect(child()?.getSnapshot()).toBe(before);
+      subscription?.unsubscribe();
+    };
+    const can = (type: ControlType) => actor.getSnapshot().can({ type });
+
+    expectNothingSent(() => {
+      expect(can('controls.play')).toBe(true);
+      expect(can('controls.pause')).toBe(false);
+    });
+
     actor.send({ type: 'controls.play' });
+    expectNothingSent(() => {
+      expect(can('controls.pause')).toBe(true);
+      expect(can('controls.stop')).toBe(true);
+      expect(can('controls.play')).toBe(false);
+    });
+
     actor.send({ type: 'controls.pause' });
-    const app = actor.getSnapshot();
-    const before = child()?.getSnapshot();
+    expectNothingSent(() => {
+      expect(can('controls.play')).toBe(true);
+      expect(can('controls.step.forward')).toBe(true);
+      expect(can('controls.stop')).toBe(true);
+      expect(can('controls.pause')).toBe(false);
+    });
 
-    expect(app.can({ type: 'controls.play' })).toBe(true);
-    expect(app.can({ type: 'controls.step.forward' })).toBe(true);
-    expect(app.can({ type: 'controls.stop' })).toBe(true);
-    expect(app.can({ type: 'controls.pause' })).toBe(false);
+    actor.stop();
+  });
 
-    expect(child()?.getSnapshot()).toBe(before);
+  it('completes generation and restarts from Done', () => {
+    const { actor, clock, child, visitedCount } = start();
+    actor.send({
+      type: 'generation.param.set',
+      generationParam: { name: 'gridColumns', value: 5 },
+    });
+    actor.send({ type: 'controls.play' });
+    const finished = child();
+    // Every update until the maze is complete, as the canvas would see it.
+    const updates: { value: unknown; visited: number; hasChild: boolean }[] =
+      [];
+    actor.subscribe(({ value, context, children }) =>
+      updates.push({
+        value,
+        visited: countVisited(context.maze),
+        hasChild: children.generationAlgorithm !== undefined,
+      })
+    );
+
+    // Each tick visits one new cell, so 75 cells need fewer than 100 ticks.
+    for (
+      let tick = 0;
+      tick < 100 && !actor.getSnapshot().matches('Done');
+      tick++
+    )
+      clock.increment(50);
+
+    expect(actor.getSnapshot().value).toBe('Done');
+    const { maze } = actor.getSnapshot().context;
+    expect(maze.cells).toHaveLength(5 * 15);
+    expect(maze.cells.every((cell) => cell.visited)).toBe(true);
+    expect(actor.getSnapshot().hasTag('levers enabled')).toBe(false);
+    // The finished maze is saved in the same update that removes the child.
+    expect(updates).toEqual([{ value: 'Done', visited: 75, hasChild: false }]);
+
+    expect(actor.getSnapshot().can({ type: 'app.restart' })).toBe(true);
+    actor.send({ type: 'app.restart' });
+
+    expect(actor.getSnapshot().value).toEqual({ Generating: 'Initializing' });
+    expect(countVisited(actor.getSnapshot().context.maze)).toBe(0);
+    expect(actor.getSnapshot().hasTag('levers enabled')).toBe(true);
+    expect(child()).not.toBe(finished);
+    expect(child()?.id).toBe(finished?.id);
+
+    actor.send({ type: 'controls.play' });
+    clock.increment(50);
+    expect(visitedCount()).toBe(2);
 
     actor.stop();
   });
