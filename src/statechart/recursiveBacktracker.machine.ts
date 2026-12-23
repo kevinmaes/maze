@@ -78,12 +78,12 @@ export const recursiveBacktrackerMachine =
       'controls.pause': {
         actions: assign({ canPlay: false }),
       },
-      'controls.step.forward': '.Seeking',
+      'controls.step.forward': { target: '.Seeking' },
     },
     states: {
       'Generation Idle': {
         on: {
-          'generation.start': 'Initializing',
+          'generation.start': { target: 'Initializing' },
         },
       },
       Initializing: {

@@ -59,7 +59,7 @@ export const appMachine =
     initial: 'Idle',
     states: {
       Idle: {
-        tags: 'levers enabled',
+        tags: ['levers enabled'],
         entry: assign({
           generationSessionId: () => Date.now(),
           maze: ({ context: { generationParams } }) =>
@@ -69,7 +69,7 @@ export const appMachine =
             }),
         }),
         // A fresh maze is ready immediately, so wait for play in Initializing.
-        always: 'Generating',
+        always: { target: 'Generating' },
       },
       Generating: {
         initial: 'Initializing',
@@ -89,9 +89,9 @@ export const appMachine =
         },
         states: {
           Initializing: {
-            tags: 'levers enabled',
+            tags: ['levers enabled'],
             on: {
-              'controls.play': 'Playing',
+              'controls.play': { target: 'Playing' },
             },
           },
           Playing: {
@@ -105,7 +105,7 @@ export const appMachine =
                 }),
                 target: 'Paused',
               },
-              'controls.stop': '#app.Idle',
+              'controls.stop': { target: '#app.Idle' },
             },
           },
           Paused: {
@@ -116,7 +116,7 @@ export const appMachine =
                 }),
                 target: 'Playing',
               },
-              'controls.stop': '#app.Idle',
+              'controls.stop': { target: '#app.Idle' },
               'controls.step.forward': {
                 actions: sendTo('generationAlgorithm', {
                   type: 'controls.step.forward',
@@ -128,7 +128,7 @@ export const appMachine =
       },
       Done: {
         on: {
-          'app.restart': '#app.Idle',
+          'app.restart': { target: '#app.Idle' },
         },
       },
     },
