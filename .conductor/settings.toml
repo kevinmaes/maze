@@ -1,0 +1,11 @@
+# Reference prompt only: current local Conductor does not read this file.
+# In Conductor Settings > maze > Actions, paste the create_pr text below into
+# the PR creation prompt preference. Merging this file does not configure it.
+"$schema" = "https://conductor.build/schemas/settings.repo.schema.json"
+
+[prompts]
+create_pr = """
+Create or update the pull request following applicable repository instructions, including AGENTS.md, and its PR template.
+Use DevKit's create-pr skill when available; read its SKILL.md and follow the references, scripts, validation, evidence, and review gates it requires.
+Otherwise, follow the repository's documented PR workflow and report any unavailable required skills or tooling.
+"""
