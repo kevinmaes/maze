@@ -1,5 +1,12 @@
 # maze
 
+## 1.1.2
+
+### Patch Changes
+
+- 5fd1113: Clear the step forward flash timer when the controls unmount, and keep the flash on for the full 200 ms after quick repeated steps.
+- 94e9c15: Make the settings and volume sliders work from the keyboard. Tab moves past them, and the arrow keys, Home, End, Page Up and Page Down change them without also stepping or restarting the maze.
+
 ## 1.1.1
 
 ### Patch Changes
